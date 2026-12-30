@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="164" viewBox="0 0 900 164" role="img" aria-label="Voice Receptionist AI — Inbound Phone Agent &amp; Live Call Control Plane">
+  <rect x="0.75" y="0.75" width="898.5" height="162.5" rx="12" fill="#191817" stroke="#3A3834" stroke-width="1.4"/>
+  <rect x="20" y="1.5" width="280" height="3" rx="1.5" fill="#D97757"/>
+  <rect x="310" y="1.5" width="280" height="3" rx="1.5" fill="#5DA37E"/>
+  <rect x="600" y="1.5" width="280" height="3" rx="1.5" fill="#8B9CD6"/>
+  <rect x="34" y="24" width="328" height="22" rx="11" fill="#252421" stroke="#4E4B45" stroke-width="1"/>
+  <circle cx="48" cy="35" r="3.5" fill="#5DA37E"/>
+  <text x="60" y="38.5" fill="#C5C2BA" font-family="'Segoe UI', sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.9">REAL-TIME VOICE AI · BARGE-IN · 96/96 TESTS PASSING</text>
+  <text x="34" y="88" fill="#ECEBE6" font-family="'Segoe UI', sans-serif" font-size="29" font-weight="700">Voice Receptionist AI</text>
+  <text x="34" y="114" fill="#D97757" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="600">Inbound AI Phone Agent with Twilio ConversationRelay, Tool Calling &amp; Live Dashboard</text>
+  <text x="34" y="140" fill="#8C8981" font-family="'Cascadia Code', Consolas, monospace" font-size="11">Python 3.12 · FastAPI · WebSocket Streaming · Atomic SQLite Booking · Grounded FAQ · Claude-Dark Workflow UI</text>
+</svg>

@@ -1,0 +1,23 @@
+[project]
+name = "voice-receptionist"
+version = "0.1.0"
+description = "AI inbound receptionist and lead qualifier on Twilio ConversationRelay, FastAPI and SQLite."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.169.1",
+    "uvicorn[standard]==0.58.0",
+    "openai==3.76.1",
+    "httpx==0.29.0",
+    "twilio==9.14.1",
+    "pydantic==2.14.4",
+    "python-multipart==0.0.37",
+    "tzdata==2026.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

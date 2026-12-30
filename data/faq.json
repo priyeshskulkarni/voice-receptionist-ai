@@ -1,0 +1,74 @@
+[
+  {
+    "id": "pricing-overview",
+    "question": "How much does a project cost?",
+    "keywords": ["price", "pricing", "cost", "budget", "quote", "rate", "fee"],
+    "answer": "A focused sprint starts at 1,500 US dollars. A two-week build starts at 2,500 US dollars. Final quotes come after a free 30-minute scoping call, and we never quote a final price before we review the scope."
+  },
+  {
+    "id": "pricing-payment",
+    "question": "When do I pay and what is the deposit?",
+    "keywords": ["deposit", "payment", "pay", "upfront", "invoice", "schedule"],
+    "answer": "We take 50 percent upfront to reserve the sprint and 50 percent at handoff. We send a simple scope and payment agreement before any work starts."
+  },
+  {
+    "id": "voice-agent-service",
+    "question": "Do you build AI voice agents?",
+    "keywords": ["voice", "ai", "agent", "phone", "receptionist", "twilio", "conversationrelay"],
+    "answer": "Yes. We build AI phone agents on Twilio ConversationRelay with FastAPI. The agent answers calls, books real appointments, and shows every tool call and lead on a live dashboard. A voice agent sprint starts at 1,500 US dollars."
+  },
+  {
+    "id": "services",
+    "question": "What services do you offer?",
+    "keywords": ["services", "offer", "build", "website", "app", "backend", "rescue"],
+    "answer": "We offer three services: a 1,500 US dollar rescue sprint for one urgent fix, a 2,500 US dollar two-week build for a website or AI voice agent, and custom AI backend work. All work includes source code and tests."
+  },
+  {
+    "id": "hours",
+    "question": "What are your business hours?",
+    "keywords": ["hours", "open", "close", "time", "today", "weekend", "office"],
+    "answer": "This agent answers calls 24 hours a day. A human replies Monday to Friday, 9 AM to 5 PM Eastern Time, within one business day."
+  },
+  {
+    "id": "appointment-length",
+    "question": "How long is the appointment?",
+    "keywords": ["long", "appointment", "meeting", "call", "duration", "minutes"],
+    "answer": "The intro call is 30 minutes on video or phone. You get a short written plan and a fixed quote within one business day."
+  },
+  {
+    "id": "remote",
+    "question": "Are you remote or local?",
+    "keywords": ["remote", "local", "located", "location", "city", "country", "timezone"],
+    "answer": "We work remote with clients in the US, Europe, and India. All calls and demos happen over a video link or a regular phone call."
+  },
+  {
+    "id": "cancellation",
+    "question": "What is the cancellation policy?",
+    "keywords": ["cancellation", "cancel", "reschedule", "refund", "policy"],
+    "answer": "You can move or cancel a booked slot up to 24 hours before the call at no cost. Deposits are refunded if we have not started the work."
+  },
+  {
+    "id": "nda",
+    "question": "Do you sign an NDA?",
+    "keywords": ["nda", "confidentiality", "confidential", "contract", "legal"],
+    "answer": "Yes. We sign a simple mutual NDA before you share product details, code, or customer data."
+  },
+  {
+    "id": "prepare",
+    "question": "What should I prepare before the call?",
+    "keywords": ["prepare", "bring", "need", "before", "ready", "documents"],
+    "answer": "Bring one short paragraph about what you need, your target launch date, and any budget range. No deck is needed."
+  },
+  {
+    "id": "human",
+    "question": "Can I talk to a human?",
+    "keywords": ["human", "person", "real", "someone", "team", "agent"],
+    "answer": "Yes. I can book a 30-minute call with a human, or take your name and email and we will call you back within one business day."
+  },
+  {
+    "id": "lead-time",
+    "question": "How soon can you start?",
+    "keywords": ["soon", "start", "availability", "timeline", "begin", "when"],
+    "answer": "Most sprints start within one to two weeks. I can check this calendar for real open slots for the intro call."
+  }
+]

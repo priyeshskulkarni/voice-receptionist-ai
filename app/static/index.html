@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Voice Receptionist · Live Call Dashboard</title>
+  <style>
+    :root {
+      --bg: #191817;
+      --canvas: #1d1c1a;
+      --panel: #22211f;
+      --surface: #2b2a27;
+      --line: #3a3834;
+      --line-hi: #524f49;
+      --text: #ecebe6;
+      --soft: #c5c2ba;
+      --muted: #8c8981;
+      --accent: #d97757;
+      --good: #5da37e;
+      --warn: #d9a05b;
+      --bad: #d46a6a;
+      --blue: #8b9cd6;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      padding: 12px 24px; border-bottom: 1px solid var(--line);
+      background: #1e1d1b; position: sticky; top: 0; z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo {
+      width: 32px; height: 32px; border-radius: 7px; display: grid; place-items: center;
+      background: var(--accent); color: #191817; font-weight: 800; font-size: 13px;
+    }
+    h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: 0.1px; }
+    .sub { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+    .spacer { flex: 1; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
+      border-radius: 999px; border: 1px solid var(--line); font-size: 11.5px; color: var(--soft);
+      background: var(--surface); font-weight: 600;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .pill.live { border-color: rgba(93, 163, 126, 0.45); color: #84c5a2; background: rgba(93, 163, 126, 0.12); }
+    .pill.live .dot { background: var(--good); }
+    .pill.down .dot { background: var(--bad); }
+    .stats { display: flex; gap: 9px; }
+    .stat {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
+      padding: 6px 12px; min-width: 96px;
+    }
+    .stat .label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .stat .value { font-size: 16px; font-weight: 700; margin-top: 1px; font-family: "Cascadia Code", Consolas, monospace; }
+    .wrap { max-width: 1460px; margin: 0 auto; padding: 16px 24px 36px; display: flex; flex-direction: column; gap: 16px; }
+    .wf-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    }
+    .wf-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 16px; background: #252421; border-bottom: 1px solid var(--line);
+    }
+    .wf-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+    .wf-canvas {
+      background-color: var(--canvas);
+      background-image: radial-gradient(#34322e 1.15px, transparent 1.15px);
+      background-size: 20px 20px;
+      padding: 12px 16px; overflow-x: auto;
+    }
+    .wf-node { cursor: pointer; }
+    .wf-node:hover .wf-rect { stroke: var(--accent); }
+    .wf-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 16px; background: #201f1d; border-top: 1px solid var(--line); font-size: 12px;
+    }
+    .btn {
+      border: 1px solid var(--line-hi); background: var(--surface); color: var(--text);
+      padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #191817; border-color: transparent; }
+    main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 16px; }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+    section.panel {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .panel-head h2 { margin: 0; font-size: 14.5px; font-weight: 600; }
+    .hint { color: var(--muted); font-size: 11.5px; }
+    .call {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 13px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .call.active { border-color: var(--accent); }
+    .call-top { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .caller-id { font-weight: 600; font-size: 14px; }
+    .call-meta { color: var(--muted); font-size: 11.5px; font-family: "Cascadia Code", Consolas, monospace; }
+    .badge {
+      font-size: 10.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line);
+      text-transform: uppercase; letter-spacing: 0.5px; color: var(--soft); font-family: "Cascadia Code", Consolas, monospace;
+    }
+    .badge.status-greeting, .badge.status-listening { color: #e69d84; border-color: rgba(217, 119, 87, 0.45); }
+    .badge.status-thinking, .badge.status-tool { color: #e8be84; border-color: rgba(217, 160, 91, 0.45); }
+    .badge.status-speaking { color: #84c5a2; border-color: rgba(93, 163, 126, 0.45); }
+    .metrics { display: flex; flex-wrap: wrap; gap: 8px; }
+    .metric {
+      background: #201f1d; border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; min-width: 112px;
+    }
+    .metric .label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .metric .value { font-size: 14.5px; font-weight: 700; margin-top: 2px; font-family: "Cascadia Code", Consolas, monospace; }
+    .latency-fast { color: var(--good); }
+    .latency-mid { color: var(--warn); }
+    .latency-slow { color: var(--bad); }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px;
+      border: 1px solid var(--line); background: #201f1d; border-radius: 999px; padding: 3px 9px;
+      font-family: "Cascadia Code", Consolas, monospace;
+    }
+    .chip.ok { border-color: rgba(93, 163, 126, 0.45); color: #95d2b1; }
+    .chip.fail { border-color: rgba(212, 106, 106, 0.5); color: #f0a7a7; }
+    .chip .ms { color: var(--muted); }
+    .transcript {
+      background: #1a1917; border: 1px solid var(--line); border-radius: 8px;
+      padding: 10px; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+    }
+    .line { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.45; }
+    .line .who { flex: 0 0 52px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); padding-top: 2px; font-weight: 700; }
+    .line.user .who { color: var(--blue); }
+    .line.assistant .who { color: var(--accent); }
+    .line .text { white-space: pre-wrap; word-break: break-word; color: var(--soft); }
+    .tag {
+      display: inline-block; margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 5px;
+      border: 1px solid var(--line); color: var(--muted); font-family: "Cascadia Code", Consolas, monospace;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.6px; }
+    td .slot { color: var(--good); font-weight: 600; white-space: nowrap; font-family: "Cascadia Code", Consolas, monospace; }
+    td .apt-id { color: var(--accent); font-weight: 600; font-family: "Cascadia Code", Consolas, monospace; }
+    .empty { color: var(--muted); font-size: 12.5px; padding: 8px 2px; }
+    footer { color: var(--muted); font-size: 11.5px; padding: 0 24px 24px; max-width: 1460px; margin: 0 auto; }
+    code { background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-family: "Cascadia Code", Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">VR</div>
+      <div>
+        <h1>Voice Receptionist · AI Inbound Agent</h1>
+        <div class="sub">Twilio ConversationRelay · Streaming LLM · Grounded FAQ &amp; SQLite Booking</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="stats">
+      <div class="stat"><div class="label">Live calls</div><div class="value" id="stat-live">0</div></div>
+      <div class="stat"><div class="label">Leads booked</div><div class="value" id="stat-leads">0</div></div>
+      <div class="stat"><div class="label">Best TTFT</div><div class="value" id="stat-ttft">&mdash;</div></div>
+    </div>
+    <div class="pill" id="conn-pill"><span class="dot"></span><span id="conn-text">Connecting…</span></div>
+  </header>
+
+  <div class="wrap">
+    <section class="wf-card" aria-label="Voice Agent Workflow Canvas">
+      <div class="wf-head">
+        <div class="wf-title">
+          <span class="dot" style="background:var(--good)"></span>
+          <span>Voice Agent Workflow Canvas</span>
+          <span class="badge" id="wf-mode-badge">REALTIME WS</span>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-demo-toggle">Preview Sample Call</button>
+      </div>
+      <div class="wf-canvas" id="wf-canvas"></div>
+      <div class="wf-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <strong id="wf-node-name">Voice Agent (FastAPI Orchestrator)</strong>
+          <span class="hint" id="wf-node-desc">Streams low-latency speech replies with barge-in cancellation, bounded tool calls, and safe fallback speech.</span>
+        </div>
+        <span class="hint">Click any node to inspect its role</span>
+      </div>
+    </section>
+
+    <main>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Live calls, rolling transcript &amp; tool calls</h2>
+          <span class="hint">Streamed over <code>/ws/dashboard</code></span>
+        </div>
+        <div id="calls"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Booked leads</h2>
+          <span class="hint">Atomic SQLite slot lock via <code>book_appointment</code></span>
+        </div>
+        <div id="appointments"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    Dial your Twilio number to place a real call, or click <strong>Preview Sample Call</strong> above to inspect the live workflow graph and transcript layout locally.
+    Local webhook testing: set <code>VALIDATE_TWILIO_SIGNATURE=false</code> to exercise <code>POST /twilio/voice</code> without a Twilio signature.
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+      const state = { calls: [], appointments: [] };
+      let previewMode = false;
+      let selectedNode = "agent";
+      const STATUS_TEXT = {
+        connecting: "Connecting", greeting: "Greeting", listening: "Listening",
+        thinking: "Thinking", speaking: "Speaking", tool: "Running tool", ended: "Ended"
+      };
+      const WF_NODES = [
+        { id: "twilio", title: "Inbound Call", sub: "Twilio Voice", kind: "trigger", x: 24, y: 112, w: 78, h: 56, icon: "☎", bg: "#5da37e", desc: "POST /twilio/voice returns TwiML bridging caller audio to ConversationRelay." },
+        { id: "relay", title: "ConversationRelay", sub: "WS + Barge-In", kind: "node", x: 144, y: 112, w: 142, h: 56, icon: "∿", bg: "#8b9cd6", desc: "ws /ws/relay streams speech transcripts and cancels active turns immediately on caller interrupt." },
+        { id: "agent", title: "Voice Agent", sub: "FastAPI Runtime", kind: "node", x: 332, y: 112, w: 144, h: 56, icon: "⛓", bg: "#d97757", desc: "Static system prompt + streaming token output with turn deadlines, retries, and fallback speech.", subNode: { label: "Streaming LLM", edge: "Model", icon: "✦", cx: 422, cy: 214 } },
+        { id: "check_availability", title: "check_availability", sub: "Open Slots", kind: "node", x: 526, y: 24, w: 152, h: 50, icon: "◷", bg: "#8b9cd6", desc: "Queries open weekday business slots from SQLite with timezone filtering." },
+        { id: "book_appointment", title: "book_appointment", sub: "SQLite Lock", kind: "action", x: 526, y: 114, w: 152, h: 52, icon: "✓", bg: "#5da37e", desc: "Atomic BEGIN IMMEDIATE booking with UNIQUE slot constraint and resilient webhook POST." },
+        { id: "lookup_faq", title: "lookup_faq", sub: "Grounded JSON", kind: "node", x: 526, y: 204, w: 152, h: 50, icon: "⌕", bg: "#d9a05b", desc: "Searches data/faq.json strictly; marks unknown answers grounded=false so pricing is never hallucinated." },
+        { id: "dashboard", title: "Live Hub", sub: "WS + Webhook", kind: "node", x: 726, y: 112, w: 118, h: 56, icon: "◈", bg: "#d97757", desc: "Broadcasts real-time transcripts, TTFT latency, tool timing, and booked leads to connected dashboards." }
+      ];
+      const WF_EDGES = [
+        { from: "twilio", to: "relay", path: "M 102 140 L 144 140" },
+        { from: "relay", to: "agent", path: "M 286 140 L 332 140" },
+        { from: "agent", to: "check_availability", path: "M 476 140 C 504 140, 500 49, 526 49" },
+        { from: "agent", to: "book_appointment", path: "M 476 140 L 526 140" },
+        { from: "agent", to: "lookup_faq", path: "M 476 140 C 504 140, 500 229, 526 229" },
+        { from: "check_availability", to: "dashboard", path: "M 678 49 C 706 49, 700 130, 726 130" },
+        { from: "book_appointment", to: "dashboard", path: "M 678 140 L 726 140" },
+        { from: "lookup_faq", to: "dashboard", path: "M 678 229 C 706 229, 700 150, 726 150" }
+      ];
+
+      const SAMPLE_SNAPSHOT = {
+        calls: [{
+          call_id: "CA-DEMO-9042", from: "+1 (415) 555-0148", status: "speaking", active: true,
+          started_at: new Date(Date.now() - 48000).toISOString(), turn_count: 3,
+          latency: { first_token_ms: 340, last_turn_ms: 820, max_first_token_ms: 410 },
+          tool_calls: [
+            { name: "lookup_faq", ok: true, duration_ms: 4, summary: "Grounded pricing FAQ" },
+            { name: "check_availability", ok: true, duration_ms: 7, summary: "3 weekday slots open" },
+            { name: "book_appointment", ok: true, duration_ms: 14, summary: "Locked 2026-12-31 13:00" }
+          ],
+          transcript: [
+            { role: "assistant", text: "Hi, thanks for calling! How can I help with your project today?", source: "greeting", ts: new Date(Date.now() - 45000).toISOString() },
+            { role: "user", text: "What are your typical sprint timelines, and can we book tomorrow at 1 PM?", ts: new Date(Date.now() - 32000).toISOString() },
+            { role: "assistant", text: "Standard delivery sprints run 1 to 2 weeks. Tomorrow at 1:00 PM is open—I have booked that slot for Alex Rivera.", ts: new Date(Date.now() - 18000).toISOString() }
+          ]
+        }],
+        appointments: [{
+          id: "APT-1042", name: "Alex Rivera", email: "alex.rivera@example.com",
+          slot: "2026-12-31 13:00", summary: "Enterprise AI voice receptionist integration sprint",
+          created_at: new Date(Date.now() - 15000).toISOString()
+        }]
+      };
+
+      const callsEl = document.getElementById("calls");
+      const appointmentsEl = document.getElementById("appointments");
+      const connPill = document.getElementById("conn-pill");
+      const connText = document.getElementById("conn-text");
+      const wfCanvas = document.getElementById("wf-canvas");
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function currentData() {
+        return previewMode && state.calls.length === 0 ? SAMPLE_SNAPSHOT : state;
+      }
+
+      function renderWorkflow() {
+        const data = currentData();
+        const activeCall = data.calls.find(function (c) { return c.active; }) || data.calls[0];
+        const usedTools = new Set((activeCall && activeCall.tool_calls || []).map(function (t) { return t.name; }));
+        const hasActivity = Boolean(activeCall);
+
+        const edgesSvg = WF_EDGES.map(function (e, idx) {
+          const live = hasActivity && (usedTools.size === 0 || !["check_availability", "book_appointment", "lookup_faq"].includes(e.to) || usedTools.has(e.to));
+          const stroke = live ? "#a8a49c" : "#44413c";
+          return '<g><path d="' + e.path + '" fill="none" stroke="' + stroke + '" stroke-width="' + (live ? "1.7" : "1.2") + '" />' +
+            (live ? '<circle r="2.7" fill="#d97757"><animateMotion dur="' + (2.3 + (idx % 3) * 0.4) + 's" repeatCount="indefinite" path="' + e.path + '" /></circle>' : "") + "</g>";
+        }).join("");
+
+        const nodesSvg = WF_NODES.map(function (n) {
+          const isSel = selectedNode === n.id;
+          const isHit = usedTools.has(n.id) || (hasActivity && ["twilio", "relay", "agent", "dashboard"].includes(n.id));
+          const stroke = isSel ? "#d97757" : isHit ? "#5da37e" : "#4a4741";
+          const midY = n.y + n.h / 2;
+          let sub = "";
+          if (n.subNode) {
+            const sx = n.x + n.w * 0.36;
+            const sy = n.y + n.h;
+            sub = '<path d="M ' + sx + " " + sy + " C " + sx + " " + (sy + 14) + ", " + n.subNode.cx + " " + (n.subNode.cy - 28) + ", " + n.subNode.cx + " " + (n.subNode.cy - 18) + '" fill="none" stroke="#6d6a63" stroke-width="1.2" stroke-dasharray="4 4" />' +
+              '<rect x="' + (sx - 3) + '" y="' + (sy - 3) + '" width="6" height="6" transform="rotate(45 ' + sx + " " + sy + ')" fill="#7f7c74" />' +
+              '<text x="' + ((sx + n.subNode.cx) / 2 + 16) + '" y="' + (sy + 14) + '" text-anchor="middle" fill="#8c8981" font-size="8.5" font-family="monospace">' + n.subNode.edge + "</text>" +
+              '<circle cx="' + n.subNode.cx + '" cy="' + n.subNode.cy + '" r="17" fill="#262522" stroke="#524f49" stroke-width="1.3" />' +
+              '<text x="' + n.subNode.cx + '" y="' + (n.subNode.cy + 4) + '" text-anchor="middle" fill="#ecebe6" font-size="11">' + n.subNode.icon + "</text>" +
+              '<text x="' + n.subNode.cx + '" y="' + (n.subNode.cy + 29) + '" text-anchor="middle" fill="#b8b5ad" font-size="8.5">' + n.subNode.label + "</text>";
+          }
+          const shape = n.kind === "trigger"
+            ? '<path class="wf-rect" d="M ' + (n.x + 24) + " " + n.y + " H " + (n.x + n.w - 8) + " Q " + (n.x + n.w) + " " + n.y + " " + (n.x + n.w) + " " + (n.y + 8) + " V " + (n.y + n.h - 8) + " Q " + (n.x + n.w) + " " + (n.y + n.h) + " " + (n.x + n.w - 8) + " " + (n.y + n.h) + " H " + (n.x + 24) + " A 24 28 0 0 1 " + (n.x + 24) + " " + n.y + ' Z" fill="#2b2a27" stroke="' + stroke + '" stroke-width="1.6" />'
+            : '<rect class="wf-rect" x="' + n.x + '" y="' + n.y + '" width="' + n.w + '" height="' + n.h + '" rx="9" fill="#2b2a27" stroke="' + stroke + '" stroke-width="1.6" />';
+          const inner = n.kind === "trigger"
+            ? '<circle cx="' + (n.x + n.w / 2 + 2) + '" cy="' + midY + '" r="13" fill="' + n.bg + '" fill-opacity="0.22" />' +
+              '<text x="' + (n.x + n.w / 2 + 2) + '" y="' + (midY + 4) + '" text-anchor="middle" fill="' + n.bg + '" font-size="13">' + n.icon + "</text>" +
+              '<text x="' + (n.x + n.w / 2) + '" y="' + (n.y + n.h + 15) + '" text-anchor="middle" fill="#ecebe6" font-size="9.5" font-weight="600">' + n.title + "</text>" +
+              '<text x="' + (n.x + n.w / 2) + '" y="' + (n.y + n.h + 26) + '" text-anchor="middle" fill="#8c8981" font-size="8.2">' + n.sub + "</text>"
+            : '<circle cx="' + (n.x + 19) + '" cy="' + midY + '" r="11" fill="' + n.bg + '" fill-opacity="0.2" />' +
+              '<text x="' + (n.x + 19) + '" y="' + (midY + 4) + '" text-anchor="middle" fill="' + n.bg + '" font-size="11">' + n.icon + "</text>" +
+              '<text x="' + (n.x + 36) + '" y="' + (midY - 2) + '" fill="#ecebe6" font-size="9.8" font-weight="600">' + n.title + "</text>" +
+              '<text x="' + (n.x + 36) + '" y="' + (midY + 11) + '" fill="#8c8981" font-size="8.2">' + n.sub + "</text>";
+          const lPort = n.kind !== "trigger" ? '<circle cx="' + n.x + '" cy="' + midY + '" r="3.5" fill="#c5c2ba" stroke="#1d1c1a" stroke-width="1.2" />' : "";
+          const rPort = '<circle cx="' + (n.x + n.w) + '" cy="' + midY + '" r="3.5" fill="#c5c2ba" stroke="#1d1c1a" stroke-width="1.2" />';
+          return "<g>" + sub + '<g class="wf-node" data-wf-id="' + n.id + '">' + shape + inner + lPort + rPort + "</g></g>";
+        }).join("");
+
+        wfCanvas.innerHTML = '<svg viewBox="0 0 868 276" style="width:100%;height:auto;display:block" role="img" aria-label="Voice Receptionist Agent Workflow">' + edgesSvg + nodesSvg + "</svg>";
+        wfCanvas.querySelectorAll("[data-wf-id]").forEach(function (g) {
+          g.addEventListener("click", function () {
+            selectedNode = g.getAttribute("data-wf-id");
+            const found = WF_NODES.find(function (x) { return x.id === selectedNode; });
+            if (found) {
+              document.getElementById("wf-node-name").textContent = found.title + " (" + found.sub + ")";
+              document.getElementById("wf-node-desc").textContent = found.desc;
+            }
+            renderWorkflow();
+          });
+        });
+      }
+
+      document.getElementById("btn-demo-toggle").addEventListener("click", function () {
+        previewMode = !previewMode;
+        document.getElementById("btn-demo-toggle").textContent = previewMode ? "Clear Sample Preview" : "Preview Sample Call";
+        document.getElementById("wf-mode-badge").textContent = previewMode ? "SAMPLE PREVIEW" : "REALTIME WS";
+        render();
+      });
+
+      function findCall(callId) { return state.calls.find(function (c) { return c.call_id === callId; }); }
+      function upsertCall(call) { const ex = findCall(call.call_id); if (ex) Object.assign(ex, call); else state.calls.push(call); }
+
+      function handleEvent(event) {
+        if (!event || typeof event !== "object") return;
+        if (event.type === "snapshot") {
+          state.calls = Array.isArray(event.calls) ? event.calls : [];
+          state.appointments = Array.isArray(event.appointments) ? event.appointments : [];
+          return;
+        }
+        if (event.type === "ping") return;
+        if (event.type === "call_started") {
+          upsertCall({
+            call_id: event.call_id, from: event.from || "unknown", to: event.to || "",
+            started_at: event.started_at || event.ts, ended_at: null, duration_seconds: null,
+            status: "greeting", active: true, turn_count: 0, transcript: [], tool_calls: [],
+            latency: { first_token_ms: null, last_turn_ms: null, max_first_token_ms: null }
+          });
+          return;
+        }
+        if (event.type === "appointment_booked" && event.appointment) {
+          const idx = state.appointments.findIndex(function (x) { return x.id === event.appointment.id; });
+          if (idx >= 0) state.appointments[idx] = event.appointment; else state.appointments.unshift(event.appointment);
+          return;
+        }
+        const call = findCall(event.call_id);
+        if (!call) return;
+        if (event.type === "status") call.status = event.status || call.status;
+        else if (event.type === "transcript" && event.entry) {
+          call.transcript.push(event.entry);
+          if (event.entry.role === "user") call.turn_count = (call.turn_count || 0) + 1;
+        } else if (event.type === "tool_call" && event.tool_call) call.tool_calls.push(event.tool_call);
+        else if (event.type === "latency") {
+          if (typeof event.first_token_ms === "number") {
+            call.latency.first_token_ms = event.first_token_ms;
+            const m = call.latency.max_first_token_ms;
+            call.latency.max_first_token_ms = typeof m === "number" ? Math.max(m, event.first_token_ms) : event.first_token_ms;
+          }
+          if (typeof event.total_ms === "number") call.latency.last_turn_ms = event.total_ms;
+        } else if (event.type === "call_ended") {
+          call.active = false; call.status = "ended"; call.ended_at = event.ended_at || event.ts; call.duration_seconds = event.duration_seconds;
+        }
+      }
+
+      function formatDuration(call) {
+        let sec = 0;
+        if (typeof call.duration_seconds === "number") sec = Math.max(0, Math.round(call.duration_seconds));
+        else if (call.active && call.started_at) sec = Math.max(0, Math.round((Date.now() - Date.parse(call.started_at)) / 1000));
+        return Math.floor(sec / 60) + ":" + (sec % 60 < 10 ? "0" : "") + (sec % 60);
+      }
+      function formatTime(iso) { const d = iso ? new Date(iso) : null; return d && !isNaN(d.getTime()) ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : ""; }
+      function latencyClass(ms) { return typeof ms !== "number" ? "" : ms < 1000 ? "latency-fast" : ms < 2500 ? "latency-mid" : "latency-slow"; }
+
+      function renderCalls() {
+        const data = currentData();
+        callsEl.textContent = "";
+        const calls = data.calls.slice().sort(function (a, b) {
+          return Boolean(a.active) !== Boolean(b.active) ? (a.active ? -1 : 1) : String(b.started_at || "").localeCompare(String(a.started_at || ""));
+        });
+        if (calls.length === 0) {
+          callsEl.appendChild(el("div", "empty", "No live calls yet. Dial your Twilio number or click 'Preview Sample Call' above."));
+          return;
+        }
+        calls.forEach(function (call) {
+          const card = el("div", "call" + (call.active ? " active" : ""));
+          const top = el("div", "call-top");
+          top.appendChild(el("div", "caller-id", "Caller " + (call.from || "unknown")));
+          const st = call.status || "connecting";
+          top.appendChild(el("span", "badge status-" + st, STATUS_TEXT[st] || st));
+          top.appendChild(el("span", "call-meta", "duration " + formatDuration(call) + " · turns " + (call.turn_count || 0)));
+          if (call.call_id) top.appendChild(el("span", "call-meta", call.call_id));
+          card.appendChild(top);
+
+          const lat = call.latency || {};
+          const metrics = el("div", "metrics");
+          [["First token", lat.first_token_ms], ["Last turn", lat.last_turn_ms], ["Slowest TTFT", lat.max_first_token_ms]].forEach(function (pair) {
+            const box = el("div", "metric");
+            box.appendChild(el("div", "label", pair[0]));
+            box.appendChild(el("div", "value " + latencyClass(pair[1]), typeof pair[1] === "number" ? pair[1] + " ms" : "—"));
+            metrics.appendChild(box);
+          });
+          card.appendChild(metrics);
+
+          if ((call.tool_calls || []).length > 0) {
+            const chips = el("div", "chips");
+            call.tool_calls.forEach(function (t) {
+              const chip = el("span", "chip " + (t.ok ? "ok" : "fail"));
+              chip.appendChild(el("span", "", (t.ok ? "✓ " : "✗ ") + (t.name || "tool")));
+              chip.appendChild(el("span", "ms", (t.duration_ms || 0) + " ms"));
+              chips.appendChild(chip);
+            });
+            card.appendChild(chips);
+          }
+
+          const tr = el("div", "transcript");
+          (call.transcript || []).filter(function (e) { return e.role === "user" || e.role === "assistant"; }).forEach(function (entry) {
+            const line = el("div", "line " + entry.role);
+            line.appendChild(el("div", "who", entry.role === "user" ? "Caller" : "Agent"));
+            const txt = el("div", "text");
+            txt.appendChild(document.createTextNode(entry.text || ""));
+            if (entry.interrupted) txt.appendChild(el("span", "tag", "interrupted"));
+            if (entry.source === "greeting") txt.appendChild(el("span", "tag", "welcome"));
+            const tm = formatTime(entry.ts);
+            if (tm) txt.appendChild(el("span", "tag", tm));
+            line.appendChild(txt);
+            tr.appendChild(line);
+          });
+          card.appendChild(tr);
+          callsEl.appendChild(card);
+        });
+      }
+
+      function renderAppointments() {
+        const data = currentData();
+        appointmentsEl.textContent = "";
+        if (data.appointments.length === 0) {
+          appointmentsEl.appendChild(el("div", "empty", "No bookings yet. Ask the agent to book an appointment or click 'Preview Sample Call'."));
+          return;
+        }
+        const table = el("table");
+        const thead = document.createElement("thead");
+        const hr = document.createElement("tr");
+        ["Lead", "Slot", "Summary", "Booked"].forEach(function (h) { hr.appendChild(el("th", "", h)); });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        data.appointments.forEach(function (a) {
+          const row = document.createElement("tr");
+          const lead = document.createElement("td");
+          lead.appendChild(el("div", "apt-id", a.id || ""));
+          lead.appendChild(el("div", "", a.name || ""));
+          lead.appendChild(el("div", "hint", a.email || ""));
+          row.appendChild(lead);
+          const slot = document.createElement("td");
+          slot.appendChild(el("span", "slot", a.slot || ""));
+          row.appendChild(slot);
+          row.appendChild(el("td", "", a.summary || ""));
+          row.appendChild(el("td", "hint", formatTime(a.created_at)));
+          tbody.appendChild(row);
+        });
+        table.appendChild(tbody);
+        appointmentsEl.appendChild(table);
+      }
+
+      function renderStats() {
+        const data = currentData();
+        document.getElementById("stat-live").textContent = String(data.calls.filter(function (c) { return c.active; }).length);
+        document.getElementById("stat-leads").textContent = String(data.appointments.length);
+        let best = null;
+        data.calls.forEach(function (c) {
+          const ms = c.latency && c.latency.first_token_ms;
+          if (typeof ms === "number" && (best === null || ms < best)) best = ms;
+        });
+        document.getElementById("stat-ttft").textContent = best === null ? "—" : best + " ms";
+      }
+
+      function render() { renderWorkflow(); renderStats(); renderCalls(); renderAppointments(); }
+
+      let socket = null;
+      let retryTimer = null;
+      function connect() {
+        const scheme = window.location.protocol === "https:" ? "wss://" : "ws://";
+        socket = new WebSocket(scheme + window.location.host + "/ws/dashboard");
+        socket.onopen = function () { connPill.className = "pill live"; connText.textContent = "Live"; };
+        socket.onmessage = function (m) {
+          try { handleEvent(JSON.parse(m.data)); render(); } catch (_) {}
+        };
+        socket.onclose = function () {
+          connPill.className = "pill down"; connText.textContent = "Reconnecting…";
+          if (retryTimer) clearTimeout(retryTimer);
+          retryTimer = setTimeout(connect, 1500);
+        };
+        socket.onerror = function () { if (socket) socket.close(); };
+      }
+
+      render();
+      fetch("/api/state").then(function (r) { return r.json(); }).then(function (s) { handleEvent(s); render(); }).catch(function () {});
+      connect();
+      setInterval(render, 1000);
+    })();
+  </script>
+</body>
+</html>
